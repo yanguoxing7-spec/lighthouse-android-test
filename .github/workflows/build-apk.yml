@@ -1,0 +1,97 @@
+name: Build Android test APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK and checksum
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk lighthouse-android-test.apk
+          sha256sum lighthouse-android-test.apk | tee lighthouse-android-test.apk.sha256
+          ls -l lighthouse-android-test.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-android-test-apk
+          path: |
+            lighthouse-android-test.apk
+            lighthouse-android-test.apk.sha256
+
+      - name: Publish release (direct download for tester)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v0.1-test --yes --cleanup-tag || true
+          gh release create v0.1-test lighthouse-android-test.apk lighthouse-android-test.apk.sha256 \
+            --title "灯塔安卓测试版 v0.1-test" \
+            --notes "给朋友测手感的测试版：纯本地演示数据，不连后端、不带账号与令牌，成员回复为本地模拟。debug 签名，可直接安装；安装时如提示未知来源，允许即可。"
+
+  emulator-screenshots:
+    runs-on: ubuntu-latest
+    needs: build
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lighthouse-android-test-apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r lighthouse-android-test.apk
+            adb shell am start -n cn.qinxiu.lighthouse.test/.MainActivity
+            sleep 6
+            adb exec-out screencap -p > shot-1-list.png
+            adb shell input tap 540 640
+            sleep 3
+            adb exec-out screencap -p > shot-2-group.png
+            adb shell input keyevent 4
+            sleep 2
+            adb shell input tap 540 1180
+            sleep 3
+            adb exec-out screencap -p > shot-3-dm.png
+            ls -l shot-*.png
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-screenshots
+          path: shot-*.png

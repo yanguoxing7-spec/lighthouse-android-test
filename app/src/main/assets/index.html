@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>灯塔 · 个人工作室（测试版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#f4f6f5;color:#16242c;overflow:hidden}
+.screen{display:none;height:100dvh;flex-direction:column}
+.screen.on{display:flex}
+.head{padding:calc(14px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#0e3a4d,#14606e);display:flex;align-items:center;justify-content:center;color:#ffb340;font-size:24px;font-weight:800;flex:none}
+.head h2{font-size:25px}.head p{color:#7b8d95;font-size:14px;margin-top:2px}
+.testbadge{background:#ffb340;color:#4a2c00;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;vertical-align:3px;margin-left:6px}
+.plus{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#e3ebe8;font-size:24px;display:flex;align-items:center;justify-content:center;color:#14606e;flex:none}
+.search{margin:2px 18px 14px;background:#e8eeec;border-radius:14px;padding:0 16px;display:flex;align-items:center}
+.search input{flex:1;border:none;background:none;outline:none;font-size:16px;padding:12px 0;color:#16242c}
+.search input::placeholder{color:#8aa0a8}
+.list{flex:1;overflow-y:auto;padding-bottom:12px}
+.group{margin:0 16px 12px;background:linear-gradient(140deg,#0e3a4d,#155e6b);border-radius:22px;padding:18px;color:#fff;box-shadow:0 14px 28px rgba(14,58,77,.28);cursor:pointer}
+.group .t{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.pin{background:#ffb340;color:#4a2c00;font-size:12px;padding:3px 9px;border-radius:99px;font-weight:800}
+.group p{color:#c8dde3;font-size:15px;margin-top:8px;line-height:1.5}
+.stack{display:flex;margin-top:14px}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;border:3px solid #155e6b;margin-left:-9px;flex:none}
+.av:first-child{margin-left:0}
+.item{display:flex;gap:14px;align-items:center;padding:14px 20px;background:#fff;margin:0 16px 10px;border-radius:20px;cursor:pointer}
+.item:active,.group:active{opacity:.85}
+.item .av{border:none;margin:0;width:50px;height:50px;font-size:20px}
+.item h3{font-size:18px}.item p{color:#84969e;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.time{margin-left:auto;text-align:right;color:#9db0b7;font-size:13px;flex:none}
+.badge{background:#ff5a4e;color:#fff;border-radius:99px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:5px;padding:0 6px}
+.grey{opacity:.45}
+.nav{margin-top:auto;display:flex;background:rgba(255,255,255,.95);border-top:1px solid #e2e9e7;padding:10px 8px calc(14px + env(safe-area-inset-bottom))}
+.nav div{flex:1;text-align:center;color:#8aa0a8;font-size:14px;cursor:pointer}
+.nav .on{color:#0e6b5c;font-weight:800}
+.nav i{display:block;font-style:normal;font-size:22px;margin-bottom:3px}
+.chathead{background:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e6ecea}
+.back{font-size:30px;color:#14606e;cursor:pointer;padding:0 4px;line-height:1}
+.chathead h2{font-size:20px}.chathead p{color:#7b8d95;font-size:13px;margin-top:2px}
+.chathead .av{border:none;margin:0;width:42px;height:42px}
+.msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(#eef3f1,#f6f8f7)}
+.day{align-self:center;background:#dde7e3;color:#6d828b;font-size:12px;padding:4px 12px;border-radius:99px}
+.me{align-self:flex-end;background:#95ec69;color:#14301a;padding:12px 15px;border-radius:18px 18px 5px 18px;font-size:16.5px;line-height:1.5;max-width:78%;box-shadow:0 4px 12px rgba(90,160,60,.18);word-break:break-word}
+.them{display:flex;gap:10px;max-width:90%}
+.them .av{border:none;margin:0;width:40px;height:40px;font-size:16px}
+.name{font-size:13px;color:#7b8d95;margin-bottom:5px}
+.bub{background:#fff;padding:12px 15px;border-radius:5px 18px 18px 18px;font-size:16.5px;line-height:1.55;box-shadow:0 3px 10px rgba(20,50,60,.06);word-break:break-word}
+.task{background:#fff;border:1px solid #dce8e4;border-radius:18px;padding:14px 16px;max-width:88%;margin-left:50px;box-shadow:0 6px 16px rgba(20,50,60,.07)}
+.task h4{font-size:16px;color:#0e3a4d}.task p{font-size:14px;color:#71868f;margin-top:5px;line-height:1.5}
+.bar{height:8px;background:#e6eeeb;border-radius:99px;margin-top:11px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#12a37f,#ffb340);border-radius:99px}
+.typing{color:#7b8d95;font-size:14px;margin-left:50px;display:none}
+.chips{display:flex;gap:9px;padding:10px 16px 4px;background:#f6f8f7;flex-wrap:wrap}
+.chip{background:#e2efea;color:#0e6b5c;font-size:14px;font-weight:700;padding:8px 14px;border-radius:99px;cursor:pointer;border:none}
+.chip:active{background:#cfe6dc}
+.input{display:flex;gap:10px;align-items:flex-end;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6ecea}
+.box{flex:1;background:#f0f4f3;border-radius:16px;border:none;outline:none;padding:13px 15px;font-size:16px;color:#16242c;resize:none;max-height:110px;line-height:1.4}
+.box::placeholder{color:#93a7ae}
+.send{background:#0e6b5c;color:#fff;font-weight:800;padding:13px 19px;border-radius:16px;font-size:16px;border:none;cursor:pointer;flex:none}
+.send:active{opacity:.85}
+.pill{display:inline-block;background:#e8f3ef;color:#0e6b5c;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;margin-top:4px}
+.simple{flex:1;overflow-y:auto;padding:6px 16px 16px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:12px}
+.card h3{font-size:17px;color:#0e3a4d;margin-bottom:6px}
+.card p{font-size:14.5px;color:#71868f;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(14,58,77,.92);color:#fff;font-size:14px;padding:10px 18px;border-radius:99px;display:none;z-index:9;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<!-- 会话列表 -->
+<section class="screen on" id="scr-list">
+  <div class="head">
+    <div class="logo">灯</div>
+    <div><h2>聊天<span class="testbadge">测试版</span></h2><p>你的 AI 团队，都在这儿</p></div>
+    <div class="plus" onclick="toast('测试版：成员已到齐，不用加人')">＋</div>
+  </div>
+  <div class="search"><input id="search" placeholder="搜索会话" oninput="filterList(this.value)"></div>
+  <div class="list" id="convlist">
+    <div class="group conv" data-name="工作室群" onclick="openChat('group')">
+      <div class="t">工作室群 <span class="pin">置顶</span></div>
+      <p id="group-last">Muse：灯塔新版正在做，今晚给你看。</p>
+      <div class="stack">
+        <div class="av" style="background:#d97757">C</div>
+        <div class="av" style="background:#111">G</div>
+        <div class="av" style="background:#4285f4">✦</div>
+        <div class="av" style="background:#ffb340;color:#4a2c00">你</div>
+      </div>
+    </div>
+    <div class="item conv" data-name="Muse" onclick="openChat('muse')">
+      <div class="av" style="background:#d97757">C</div>
+      <div><h3>Muse</h3><p>总指挥 · 到啦，待办给你记着</p></div>
+      <div class="time">21:01<br><span class="badge" id="badge-muse">2</span></div>
+    </div>
+    <div class="item conv" data-name="GPT Codex" onclick="openChat('codex')">
+      <div class="av" style="background:#111">G</div>
+      <div><h3>GPT (Codex)</h3><p>写代码 · 正在修编译超时</p></div>
+      <div class="time">20:58</div>
+    </div>
+    <div class="item conv" data-name="Gemini" onclick="openChat('gemini')">
+      <div class="av" style="background:#4285f4">✦</div>
+      <div><h3>Gemini</h3><p>查资料 · 额度半夜恢复</p></div>
+      <div class="time">20:47</div>
+    </div>
+    <div class="item conv grey" data-name="Claude Code" onclick="toast('Claude Code 额度恢复后加入')">
+      <div class="av" style="background:#b08968">Cl</div>
+      <div><h3>Claude Code</h3><p>额度恢复后加入 · 12月17日</p></div>
+      <div class="time">—</div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="on"><i>◉</i>聊天</div>
+    <div onclick="openSimple('tasks')"><i>☰</i>任务</div>
+    <div onclick="openSimple('members')"><i>◎</i>成员</div>
+    <div onclick="openSimple('mine')"><i>○</i>我的</div>
+  </div>
+</section>
+
+<!-- 任务 / 成员 / 我的（测试版简页） -->
+<section class="screen" id="scr-simple">
+  <div class="head">
+    <div class="logo">灯</div>
+    <div><h2 id="simple-title">任务</h2><p>测试版 · 本地演示数据</p></div>
+  </div>
+  <div class="simple" id="simple-body"></div>
+  <div class="nav">
+    <div onclick="show('scr-list')"><i>◉</i>聊天</div>
+    <div id="nav-tasks" onclick="openSimple('tasks')"><i>☰</i>任务</div>
+    <div id="nav-members" onclick="openSimple('members')"><i>◎</i>成员</div>
+    <div id="nav-mine" onclick="openSimple('mine')"><i>○</i>我的</div>
+  </div>
+</section>
+
+<!-- 聊天（群聊 / 私聊共用） -->
+<section class="screen" id="scr-chat">
+  <div class="chathead">
+    <span class="back" onclick="goBack()">‹</span>
+    <div class="av" id="chat-av" style="display:none"></div>
+    <div>
+      <h2 id="chat-title">工作室群 (4)</h2>
+      <p id="chat-sub">你 · Muse · Codex · Gemini</p>
+    </div>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="chips" id="chips"></div>
+  <div class="input">
+    <textarea class="box" id="box" rows="1" placeholder="说一句话，他们自己协调…"></textarea>
+    <button class="send" onclick="send()">发送</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 灯塔安卓测试版：纯本地演示，不连任何后端、不带账号与令牌，成员回复为本地模拟。
+var MEMBERS = {
+  muse:   {name:"Muse",        label:"Muse · 总指挥", av:"C",  bg:"#d97757", sub:"总指挥 · 在线",        pill:"总指挥 · 在线"},
+  codex:  {name:"GPT (Codex)", label:"GPT (Codex)",    av:"G",  bg:"#111",    sub:"写代码 · 在线",        pill:"gpt-6.1-sol · 在线"},
+  gemini: {name:"Gemini",      label:"Gemini",         av:"✦", bg:"#4285f4", sub:"查资料 · 在线",        pill:"Gemini Neon · 在线"}
+};
+var SEED = {
+  group: [
+    {day:"今天 21:03"},
+    {me:"灯塔就按这个样子重做，各位到齐了吗？"},
+    {from:"muse",  text:"到齐了。我来分工，Codex 写代码，Gemini 查资料。"},
+    {from:"codex", text:"到了，随时开工。"},
+    {task:{title:"任务 · 灯塔群聊版", desc:"Codex 正在施工 · 界面与聊天已接通", pct:68}},
+    {from:"gemini", text:"我也到啦，资料随时查。"}
+  ],
+  muse: [
+    {day:"今天 21:01"},
+    {from:"muse", text:"到啦，待办给你记着。"},
+    {from:"muse", text:"这是安卓测试版，朋友测手感用，不接真实数据。"}
+  ],
+  codex: [
+    {day:"今天 20:58"},
+    {me:"安卓版也做一个，我朋友拿去测。"},
+    {from:"codex", text:"好。同一套界面出安卓包，朋友只测手感，不接你的真实数据。"},
+    {task:{title:"安卓测试版 · 准备中", desc:"界面与 iPhone 版一致 · 测试数据", pct:35}}
+  ],
+  gemini: [
+    {day:"今天 20:47"},
+    {from:"gemini", text:"查资料找我。额度半夜恢复，先用着。"}
+  ]
+};
+// 本地模拟回复（明确是测试版模拟，不是真成员在线）
+var REPLIES = {
+  muse:   ["收到，我来分工：Codex 写代码，Gemini 查资料，我盯进度。",
+           "记下了。做完我第一时间报你，不用你催。",
+           "好，这事我协调，你只管拍板。"],
+  codex:  ["收到，开工。写完先自己验一遍再交。",
+           "好，我先看现有代码，改完跑通再报。",
+           "没问题，界面和逻辑一起对齐设计图。"],
+  gemini: ["收到，我去查，查到带出处一起发你。",
+           "好，我多找几个来源对一对，再给你结论。",
+           "查到了先给你要点，细节随后补。"]
+};
+var replyIdx = {muse:0, codex:0, gemini:0};
+var current = "group";
+var seeded = {};
+
+function $(id){return document.getElementById(id)}
+function show(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});
+  $(id).classList.add("on");
+}
+function toast(t){
+  var el=$("toast"); el.textContent=t; el.style.display="block";
+  clearTimeout(el._t); el._t=setTimeout(function(){el.style.display="none"},2200);
+}
+function filterList(q){
+  q=(q||"").trim().toLowerCase();
+  document.querySelectorAll(".conv").forEach(function(el){
+    el.style.display = (!q || el.dataset.name.toLowerCase().indexOf(q)>=0) ? "" : "none";
+  });
+}
+function scrollBottom(){ var m=$("msgs"); m.scrollTop=m.scrollHeight; }
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function addDay(t){ var d=document.createElement("div"); d.className="day"; d.textContent=t; $("msgs").appendChild(d); }
+function addMe(t){
+  var d=document.createElement("div"); d.className="me"; d.textContent=t; $("msgs").appendChild(d); scrollBottom();
+}
+function addThem(from, text, typewriter){
+  var m=MEMBERS[from];
+  var wrap=document.createElement("div"); wrap.className="them";
+  wrap.innerHTML='<div class="av" style="background:'+m.bg+'">'+m.av+'</div>'+
+    '<div><div class="name">'+esc(m.label)+'</div><div class="bub"></div></div>';
+  $("msgs").appendChild(wrap); scrollBottom();
+  var bub=wrap.querySelector(".bub");
+  if(!typewriter){ bub.textContent=text; scrollBottom(); return Promise.resolve(); }
+  return new Promise(function(res){
+    var i=0;
+    var timer=setInterval(function(){
+      i++; bub.textContent=text.slice(0,i); scrollBottom();
+      if(i>=text.length){ clearInterval(timer); res(); }
+    }, 42);
+  });
+}
+function addTask(task){
+  var d=document.createElement("div"); d.className="task";
+  d.innerHTML="<h4>"+esc(task.title)+"</h4><p>"+esc(task.desc)+'</p><div class="bar"><i style="width:'+task.pct+'%"></i></div>';
+  $("msgs").appendChild(d); scrollBottom();
+}
+function setTyping(from, on){
+  var old=$("typing"); if(old) old.remove();
+  if(!on) return;
+  var d=document.createElement("div"); d.className="typing"; d.id="typing";
+  d.style.display="block"; d.textContent=MEMBERS[from].name+" 正在输入…";
+  $("msgs").appendChild(d); scrollBottom();
+}
+function wait(ms){ return new Promise(function(r){setTimeout(r,ms)}); }
+
+function openChat(id){
+  current=id;
+  var isGroup = id==="group";
+  $("chat-title").textContent = isGroup ? "工作室群 (4)" : MEMBERS[id].name;
+  $("chat-sub").innerHTML = isGroup ? "你 · Muse · Codex · Gemini"
+                                    : '<span class="pill">'+esc(MEMBERS[id].pill)+"</span>";
+  var av=$("chat-av");
+  if(isGroup){ av.style.display="none"; }
+  else { av.style.display="flex"; av.style.background=MEMBERS[id].bg; av.textContent=MEMBERS[id].av; }
+  $("box").placeholder = isGroup ? "说一句话，他们自己协调…" : "单独跟他说…";
+  var chips = isGroup ? ["@Codex","@Gemini","开会","派活"] : ["换模型","看任务","免打扰"];
+  $("chips").innerHTML = chips.map(function(c){
+    return '<button class="chip" onclick="chipTap(\''+c+'\')">'+c+"</button>";
+  }).join("");
+  if(id==="muse"){ var b=$("badge-muse"); if(b) b.remove(); }
+  if(!seeded[id]){
+    seeded[id]=true;
+    $("msgs").innerHTML="";
+    SEED[id].forEach(function(m){
+      if(m.day) addDay(m.day);
+      else if(m.me) addMe(m.me);
+      else if(m.task) addTask(m.task);
+      else addThem(m.from, m.text, false);
+    });
+  }
+  show("scr-chat");
+  scrollBottom();
+}
+function goBack(){ show("scr-list"); }
+// 安卓返回键由原生层调用
+window.__lighthouseBack = function(){
+  if($("scr-chat").classList.contains("on") || $("scr-simple").classList.contains("on")){
+    show("scr-list"); return true;
+  }
+  return false;
+};
+function chipTap(c){
+  if(c.charAt(0)==="@"){ $("box").value=c+" "; $("box").focus(); return; }
+  if(c==="开会"){ $("box").value="开会：大家说说各自进度"; send(); return; }
+  if(c==="派活"){ $("box").value="派活："; $("box").focus(); return; }
+  if(c==="换模型") toast("测试版：模型切换在正式版里");
+  else if(c==="看任务") openSimple("tasks");
+  else if(c==="免打扰") toast("免打扰已开（测试版演示）");
+}
+function nextReply(from){
+  var arr=REPLIES[from];
+  var t=arr[replyIdx[from]%arr.length]; replyIdx[from]++;
+  return t;
+}
+var sending=false;
+async function send(){
+  var box=$("box"); var text=box.value.trim();
+  if(!text || sending) return;
+  sending=true; box.value=""; box.style.height="auto";
+  addMe(text);
+  if(current==="group"){
+    $("group-last").textContent="你："+text;
+    var order=["muse","codex","gemini"];
+    // @谁谁先回
+    if(/@\s*codex/i.test(text)) order=["codex","muse","gemini"];
+    else if(/@\s*gemini/i.test(text)) order=["gemini","muse","codex"];
+    for(var i=0;i<order.length;i++){
+      var from=order[i];
+      setTyping(from,true); await wait(650+Math.random()*450); setTyping(from,false);
+      await addThem(from, nextReply(from), true);
+      await wait(260);
+    }
+  } else {
+    setTyping(current,true); await wait(700+Math.random()*500); setTyping(current,false);
+    await addThem(current, nextReply(current), true);
+  }
+  sending=false;
+}
+$("box").addEventListener("input",function(){
+  this.style.height="auto"; this.style.height=Math.min(this.scrollHeight,110)+"px";
+});
+$("box").addEventListener("keydown",function(e){
+  if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }
+});
+
+var SIMPLE = {
+  tasks:{title:"任务", body:
+    '<div class="card"><h3>任务 · 灯塔群聊版</h3><p>Codex 正在施工 · 界面与聊天已接通</p><div class="bar"><i style="width:68%"></i></div></div>'+
+    '<div class="card"><h3>任务 · 安卓测试版</h3><p>给朋友测手感 · 本地测试数据，不接真实账号</p><div class="bar"><i style="width:35%"></i></div></div>'},
+  members:{title:"成员", body:
+    '<div class="card"><h3>Muse · 总指挥</h3><p>分工协调、盯进度、汇报结果。</p></div>'+
+    '<div class="card"><h3>GPT (Codex) · 写代码</h3><p>gpt-6.1-sol · 在线</p></div>'+
+    '<div class="card"><h3>Gemini · 查资料</h3><p>Gemini Neon · 在线</p></div>'+
+    '<div class="card"><h3>Claude Code</h3><p>额度恢复后加入 · 12月17日</p></div>'},
+  mine:{title:"我的", body:
+    '<div class="card"><h3>灯塔 · 个人工作室</h3><p>安卓测试版：只测手感，本地演示数据，不连后端、不带账号与令牌。成员回复为本地模拟。</p></div>'+
+    '<div class="card"><h3>免打扰</h3><p>测试版演示开关，正式版里生效。</p></div>'}
+};
+function openSimple(key){
+  $("simple-title").textContent=SIMPLE[key].title;
+  $("simple-body").innerHTML=SIMPLE[key].body;
+  ["tasks","members","mine"].forEach(function(k){
+    $("nav-"+k).className = (k===key ? "on" : "");
+  });
+  show("scr-simple");
+}
+// 截图/深链：#group #codex #muse #gemini 直接进对应会话
+(function(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="group"||MEMBERS[h]) openChat(h);
+})();
+</script>
+</body>
+</html>
