@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-private let homeURL = URL(string: "https://app.qinxiu365.cn/desktop/")!
+private let homeURL = URL(string: "https://qinxiu365.cn/desktop/")!
 
 @main
 struct CloudComputerApp: App {
@@ -13,7 +13,6 @@ struct CloudComputerApp: App {
 }
 
 final class WebController: NSObject, ObservableObject, WKNavigationDelegate {
-    @Published var canGoBack = false
     @Published var isLoading = true
     @Published var loadFailed = false
 
@@ -24,11 +23,17 @@ final class WebController: NSObject, ObservableObject, WKNavigationDelegate {
         // Persistent store: keeps the pairing-login cookie across launches.
         config.websiteDataStore = WKWebsiteDataStore.default()
         config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         webView.navigationDelegate = self
-        webView.allowsBackForwardNavigationGestures = true
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
         webView.scrollView.bounces = false
+        webView.scrollView.isScrollEnabled = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.isOpaque = false
+        webView.backgroundColor = UIColor(red: 0.06, green: 0.14, blue: 0.10, alpha: 1)
         loadHome()
     }
 
@@ -47,16 +52,6 @@ final class WebController: NSObject, ObservableObject, WKNavigationDelegate {
         }
     }
 
-    func goBack() {
-        if webView.canGoBack { webView.goBack() }
-    }
-
-    func dismissKeyboard() {
-        webView.endEditing(true)
-    }
-
-    // MARK: WKNavigationDelegate
-
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         isLoading = true
     }
@@ -64,7 +59,6 @@ final class WebController: NSObject, ObservableObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         isLoading = false
         loadFailed = false
-        canGoBack = webView.canGoBack
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -77,8 +71,6 @@ final class WebController: NSObject, ObservableObject, WKNavigationDelegate {
 
     private func handleFailure(_ error: Error) {
         isLoading = false
-        canGoBack = webView.canGoBack
-        // Ignore cancellations (e.g. a newer navigation superseding this one).
         if (error as NSError).code == NSURLErrorCancelled { return }
         loadFailed = true
     }
@@ -86,67 +78,59 @@ final class WebController: NSObject, ObservableObject, WKNavigationDelegate {
 
 struct WebViewContainer: UIViewRepresentable {
     let webView: WKWebView
-
     func makeUIView(context: Context) -> WKWebView { webView }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
 struct ContentView: View {
     @StateObject private var controller = WebController()
+    private let bg = Color(red: 0.06, green: 0.14, blue: 0.10)
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                WebViewContainer(webView: controller.webView)
+        ZStack {
+            bg.ignoresSafeArea()
+            WebViewContainer(webView: controller.webView)
+                .ignoresSafeArea(.container, edges: [.bottom, .leading, .trailing])
 
-                if controller.isLoading && !controller.loadFailed {
-                    ProgressView()
-                        .scaleEffect(1.4)
-                }
-
-                if controller.loadFailed {
-                    VStack(spacing: 16) {
-                        Text("连接不上云电脑")
-                            .font(.title3).bold()
-                        Text("请检查网络，或稍后再试。")
-                            .foregroundColor(.secondary)
-                        Button("重新连接") { controller.reload() }
-                            .buttonStyle(.borderedProminent)
+            if controller.isLoading && !controller.loadFailed {
+                VStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 18)
+                            .fill(Color(red: 0.44, green: 0.59, blue: 0.28))
+                            .frame(width: 72, height: 72)
+                        Text("云")
+                            .font(.system(size: 36, weight: .semibold))
+                            .foregroundColor(.white)
                     }
-                    .padding(24)
-                    .background(Color(.systemBackground).opacity(0.95))
-                    .cornerRadius(16)
-                    .shadow(radius: 8)
-                    .padding(24)
+                    Text("我的云电脑")
+                        .font(.title3).bold()
+                        .foregroundColor(.white)
+                    ProgressView()
+                        .tint(.white)
+                    Text("正在连接香港云桌面…")
+                        .font(.subheadline)
+                        .foregroundColor(.white.opacity(0.75))
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(bg)
             }
 
-            Divider()
-
-            HStack(spacing: 8) {
-                toolbarButton(title: "后退", systemImage: "chevron.left",
-                              enabled: controller.canGoBack) { controller.goBack() }
-                toolbarButton(title: "刷新", systemImage: "arrow.clockwise") { controller.reload() }
-                toolbarButton(title: "收键盘", systemImage: "keyboard.chevron.compact.down") { controller.dismissKeyboard() }
-                toolbarButton(title: "重连", systemImage: "house") { controller.loadHome() }
+            if controller.loadFailed {
+                VStack(spacing: 14) {
+                    Text("连接不上云电脑")
+                        .font(.title3).bold()
+                    Text("请检查网络，或稍后再试。")
+                        .foregroundColor(.secondary)
+                    Button("重新连接") { controller.reload() }
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding(24)
+                .background(Color(.systemBackground).opacity(0.97))
+                .cornerRadius(16)
+                .shadow(radius: 8)
+                .padding(24)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color(.systemBackground))
         }
-    }
-
-    private func toolbarButton(title: String, systemImage: String,
-                               enabled: Bool = true,
-                               action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: systemImage)
-                Text(title).font(.caption2)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
-        }
-        .disabled(!enabled)
+        .statusBarHidden(false)
     }
 }
