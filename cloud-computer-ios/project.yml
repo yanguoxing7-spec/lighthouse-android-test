@@ -14,6 +14,28 @@ targets:
       - path: CloudComputer/Assets.xcassets
     info:
       path: CloudComputer/Config/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: zh_CN
+        CFBundleDisplayName: 我的云电脑
+        CFBundleName: 我的云电脑
+        CFBundleShortVersionString: "1.2"
+        CFBundleVersion: "3"
+        LSRequiresIPhoneOS: true
+        NSPhotoLibraryUsageDescription: 选择照片上传到云电脑
+        NSCameraUsageDescription: 拍照上传到云电脑
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         CODE_SIGN_STYLE: Manual
@@ -22,6 +44,43 @@ targets:
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
         TARGETED_DEVICE_FAMILY: "1,2"
-        MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "2"
+        PRODUCT_BUNDLE_IDENTIFIER: cn.qinxiu.cloudcomputer
+        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: "3"
+        INFOPLIST_FILE: CloudComputer/Config/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    postBuildScripts:
+      - name: Embed icon files and Chinese display name
+        script: |
+          set -e
+          APP="$TARGET_BUILD_DIR/$WRAPPER_NAME"
+          ICON_SRC="$SRCROOT/CloudComputer/Assets.xcassets/AppIcon.appiconset"
+          echo "Embedding icons from $ICON_SRC into $APP"
+          ls "$ICON_SRC"
+          cp "$ICON_SRC"/Icon-App-*.png "$APP/"
+          python3 - "$APP/Info.plist" <<'PYEOF'
+          import plistlib, sys
+          path = sys.argv[1]
+          with open(path, "rb") as f:
+              p = plistlib.load(f)
+          p["CFBundleDisplayName"] = "我的云电脑"
+          p["CFBundleName"] = "我的云电脑"
+          p["CFBundleShortVersionString"] = "1.2"
+          p["CFBundleVersion"] = "3"
+          p["CFBundleDevelopmentRegion"] = "zh_CN"
+          icons = ["Icon-App-60x60@2x", "Icon-App-60x60@3x",
+                   "Icon-App-40x40@2x", "Icon-App-40x40@3x",
+                   "Icon-App-29x29@2x", "Icon-App-29x29@3x",
+                   "Icon-App-20x20@2x", "Icon-App-20x20@3x"]
+          p["CFBundleIconFiles"] = icons
+          p["CFBundleIcons"] = {"CFBundlePrimaryIcon": {
+              "CFBundleIconFiles": icons, "UIPrerenderedIcon": True}}
+          p["CFBundleIcons~ipad"] = {"CFBundlePrimaryIcon": {
+              "CFBundleIconFiles": icons, "UIPrerenderedIcon": True}}
+          with open(path, "wb") as f:
+              plistlib.dump(p, f)
+          print("Info.plist patched:", p["CFBundleDisplayName"],
+                p["CFBundleShortVersionString"])
+          PYEOF
+          ls -la "$APP"

@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Generate the app icon (deep green, white monitor + cloud) and store it
-as base64 text lines in IconSrc/icons.txt, because the GitHub connector
-push only accepts UTF-8 text. The workflow decodes them back to PNGs."""
+"""Generate the app icon: dark navy background, white monitor + cloud.
+Icons are stored as base64 text lines in IconSrc/icons.txt because the
+GitHub connector push only accepts UTF-8 text; the workflow decodes them
+back to PNGs into AppIcon.appiconset before building."""
 import base64
 import io
 import os
 
 from PIL import Image, ImageDraw
 
-S = 1024
+SS = 4  # supersampling factor for smooth edges
+S = 1024 * SS
 img = Image.new("RGB", (S, S))
 px = img.load()
-top, bottom = (23, 77, 43), (46, 125, 70)
+top, bottom = (10, 26, 47), (13, 59, 66)  # deep navy -> dark teal
 for y in range(S):
     t = y / (S - 1)
     c = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
@@ -20,16 +22,29 @@ for y in range(S):
 
 d = ImageDraw.Draw(img)
 white = (255, 255, 255)
+accent = (74, 222, 128)  # green status dot
+
+
+def sc(v):
+    return v * SS
+
 
 # Monitor outline
-d.rounded_rectangle([182, 232, 842, 692], radius=56, outline=white, width=40)
+d.rounded_rectangle([sc(182), sc(222), sc(842), sc(682)], radius=sc(56),
+                    outline=white, width=sc(42))
 # Cloud inside the screen
-d.ellipse([352, 400, 560, 560], fill=white)
-d.ellipse([470, 340, 700, 560], fill=white)
-d.rounded_rectangle([352, 470, 700, 560], radius=45, fill=white)
-# Stand + base
-d.rectangle([482, 692, 542, 780], fill=white)
-d.rounded_rectangle([332, 780, 692, 824], radius=22, fill=white)
+d.ellipse([sc(352), sc(400), sc(560), sc(560)], fill=white)
+d.ellipse([sc(470), sc(340), sc(700), sc(560)], fill=white)
+d.rounded_rectangle([sc(352), sc(470), sc(700), sc(560)], radius=sc(45),
+                    fill=white)
+# Stand
+d.rectangle([sc(482), sc(682), sc(542), sc(762)], fill=white)
+d.rounded_rectangle([sc(362), sc(762), sc(662), sc(802)], radius=sc(20),
+                    fill=white)
+# Green status dot, bottom-right of the screen
+d.ellipse([sc(716), sc(576), sc(788), sc(648)], fill=accent)
+
+img = img.resize((1024, 1024), Image.LANCZOS)
 
 sizes = {
     "Icon-App-20x20@2x.png": 40,
@@ -43,14 +58,17 @@ sizes = {
     "Icon-App-1024x1024@1x.png": 1024,
 }
 
-out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                       "CloudComputer", "IconSrc")
-os.makedirs(out_dir, exist_ok=True)
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, "CloudComputer", "IconSrc", "icons.txt")
+os.makedirs(os.path.dirname(out), exist_ok=True)
 lines = []
 for name, size in sizes.items():
     buf = io.BytesIO()
     img.resize((size, size), Image.LANCZOS).save(buf, "PNG")
     lines.append(name + " " + base64.b64encode(buf.getvalue()).decode())
-with open(os.path.join(out_dir, "icons.txt"), "w") as f:
+with open(out, "w") as f:
     f.write("\n".join(lines) + "\n")
-print("icons.txt written:", sum(len(l) for l in lines), "chars")
+
+preview = os.path.join(here, "app-icon-1024.png")
+img.save(preview)
+print("wrote", out, "and", preview)
