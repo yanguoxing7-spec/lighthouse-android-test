@@ -1,0 +1,27 @@
+name: CloudComputer
+options:
+  bundleIdPrefix: cn.qinxiu
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  CloudComputer:
+    type: application
+    platform: iOS
+    bundleId: cn.qinxiu.cloudcomputer
+    sources:
+      - path: CloudComputer/Sources
+    resources:
+      - path: CloudComputer/Assets.xcassets
+    info:
+      path: CloudComputer/Config/Info.plist
+    settings:
+      base:
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: NO
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
