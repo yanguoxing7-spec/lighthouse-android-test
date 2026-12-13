@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-private let homeURL = URL(string: "https://qinxiu365.cn/desktop/")!
+private let homeURL = URL(string: "https://app.qinxiu365.cn/desktop/")!
 
 @main
 struct CloudComputerApp: App {
@@ -107,7 +107,7 @@ struct ContentView: View {
                         .foregroundColor(.white)
                     ProgressView()
                         .tint(.white)
-                    Text("正在连接香港云桌面…")
+                    Text("正在连接美国云桌面…")
                         .font(.subheadline)
                         .foregroundColor(.white.opacity(0.75))
                 }
