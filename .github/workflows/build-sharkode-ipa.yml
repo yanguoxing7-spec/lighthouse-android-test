@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +27,13 @@ jobs:
           repository: challmy/Sharkode
           ref: 13185642e90e1966aab859d7992f3b92da5df37f
           path: sharkode-src
+
+      - name: Point client at self-hosted gateway
+        working-directory: sharkode-src
+        run: |
+          set -euxo pipefail
+          grep -rl 'gateway.example.invalid' Shared Phone | xargs sed -i '' 's/gateway\\.example\\.invalid/shark.206.187.213.102.sslip.io/g'
+          grep -rn 'shark.206.187.213.102.sslip.io' Shared/Protocol.swift
 
       - name: Record toolchain
         run: |
@@ -117,6 +124,6 @@ jobs:
           gh release create "sharkode-ipa-${{ github.run_number }}" \
             Sharkode-unsigned.ipa Sharkode-unsigned.ipa.sha256 \
             --title "Sharkode unsigned IPA build ${{ github.run_number }}" \
-            --notes "Built from challmy/Sharkode commit 13185642e90e1966aab859d7992f3b92da5df37f (source version 1.0.9). Unsigned IPA for personal sideloading. Source placeholders mean self-hosted gateway configuration is required for full remote use."
+            --notes "Built from challmy/Sharkode commit 13185642e90e1966aab859d7992f3b92da5df37f (source version 1.0.9). Unsigned IPA for personal sideloading, pointed at self-hosted gateway."
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
