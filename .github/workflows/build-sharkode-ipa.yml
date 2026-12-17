@@ -32,7 +32,7 @@ jobs:
         working-directory: sharkode-src
         run: |
           set -euxo pipefail
-          grep -rl 'gateway.example.invalid' Shared Phone | xargs sed -i '' 's/gateway\\.example\\.invalid/shark.206.187.213.102.sslip.io/g'
+          grep -rl 'gateway.example.invalid' Shared Phone | xargs sed -i '' 's/gateway[.]example[.]invalid/shark.206.187.213.102.sslip.io/g'
           grep -rn 'shark.206.187.213.102.sslip.io' Shared/Protocol.swift
 
       - name: Record toolchain
