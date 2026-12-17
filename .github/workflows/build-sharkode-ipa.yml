@@ -44,6 +44,7 @@ jobs:
           s=open(p).read()
           s=re.sub(r'for region in geo\.reservedRegions.*?start=max\(start,region\.maxX\+4\)\n        \}\n', '', s, flags=re.S)
           s=s.replace('content.onHingeChange { _, next in\n                closed = next.hinge?.status == .closed\n                partial = next.hinge?.status == .partiallyOpen\n                full = next.hinge?.status == .fullyOpen\n            }', 'content')
+          s=s.replace('.opacity(max(0,1-viewport.progress/0.45))','.opacity(Double(max(0,1-viewport.progress/0.45)))')
           open(p,'w').write(s)
           assert 'reservedRegions' not in s and 'onHingeChange' not in s, 'patch failed'
           print('patched future APIs')
