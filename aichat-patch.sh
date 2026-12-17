@@ -101,8 +101,8 @@ struct AIChatView: View {
             let data = try await account.post("chat/conversations", data: Data("{}".utf8), timeout: 15)
             conversations = try JSONDecoder().decode(AIConversationsReply.self, from: data).conversations
             error = ""
-        } catch {
-            error = "连不上服务器 AI：\(error.localizedDescription)"
+        } catch let e {
+            error = "连不上服务器 AI：\(e.localizedDescription)"
         }
     }
 }
@@ -198,8 +198,8 @@ struct AIChatRoom: View {
         do {
             messages = try await fetch(after: 0)
             error = ""
-        } catch {
-            error = "加载失败：\(error.localizedDescription)"
+        } catch let e {
+            error = "加载失败：\(e.localizedDescription)"
         }
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(3))
@@ -230,8 +230,8 @@ struct AIChatRoom: View {
             let fresh = try await fetch(after: lastID)
             let known = Set(messages.map(\.id))
             messages += fresh.filter { !known.contains($0.id) }
-        } catch {
-            error = "发送失败：\(error.localizedDescription)"
+        } catch let e {
+            error = "发送失败：\(e.localizedDescription)"
         }
     }
 }
