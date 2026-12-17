@@ -1,141 +1,242 @@
-cat > /tmp/aichat.b64 <<'B64'
-aW1wb3J0IFN3aWZ0VUkKCi8vIFNlbGYtaG9zdGVkIHBhdGNoOiBBSSBjaGF0IGluc2lkZSBTaGFya29kZS4KLy8gVGFsa3MgdG8g
-dGhlIHNlbGYtaG9zdGVkIGdhdGV3YXkgL3YxL2NoYXQvKiB3aGljaCBmb3J3YXJkcyB0byB0aGUKLy8gc3R1ZGlvIGJhY2tlbmQg
-KENvZGV4IC8gYWd5IC8gQ2xhdWRlKSBvbiB0aGUgdXNlcidzIFVTIHNlcnZlci4KCnN0cnVjdCBBSUNvbnZlcnNhdGlvbjogRGVj
-b2RhYmxlLCBJZGVudGlmaWFibGUgewogICAgbGV0IGlkOiBTdHJpbmcKICAgIGxldCBraW5kOiBTdHJpbmcKICAgIGxldCB0aXRs
-ZTogU3RyaW5nCiAgICBsZXQgc3RhdHVzOiBTdHJpbmcKICAgIGxldCBxdW90YV9ub3RlOiBTdHJpbmc/CiAgICBsZXQgbGFzdF9t
-ZXNzYWdlOiBTdHJpbmc/CiAgICBsZXQgdW5yZWFkOiBJbnQ/Cn0KCnN0cnVjdCBBSU1lc3NhZ2U6IERlY29kYWJsZSwgSWRlbnRp
-ZmlhYmxlIHsKICAgIGxldCBpZDogSW50CiAgICBsZXQgY29udmVyc2F0aW9uX2lkOiBTdHJpbmcKICAgIGxldCBzZW5kZXJfaWQ6
-IFN0cmluZwogICAgbGV0IHNlbmRlcl9uYW1lOiBTdHJpbmc/CiAgICBsZXQgcm9sZTogU3RyaW5nPwogICAgbGV0IHRleHQ6IFN0
-cmluZwogICAgbGV0IGNyZWF0ZWRfYXQ6IFN0cmluZz8KfQoKcHJpdmF0ZSBzdHJ1Y3QgQUlDb252ZXJzYXRpb25zUmVwbHk6IERl
-Y29kYWJsZSB7IGxldCBjb252ZXJzYXRpb25zOiBbQUlDb252ZXJzYXRpb25dIH0KcHJpdmF0ZSBzdHJ1Y3QgQUlNZXNzYWdlc1Jl
-cGx5OiBEZWNvZGFibGUgeyBsZXQgbWVzc2FnZXM6IFtBSU1lc3NhZ2VdIH0KcHJpdmF0ZSBzdHJ1Y3QgQUlTZW5kUmVwbHk6IERl
-Y29kYWJsZSB7IGxldCB0eXBpbmc6IFtTdHJpbmddPyB9CgpzdHJ1Y3QgQUlDaGF0VmlldzogVmlldyB7CiAgICBsZXQgYWNjb3Vu
-dDogQ2xvdWRBY2NvdW50CiAgICBARW52aXJvbm1lbnQoXC5kaXNtaXNzKSBwcml2YXRlIHZhciBkaXNtaXNzCiAgICBAU3RhdGUg
-cHJpdmF0ZSB2YXIgY29udmVyc2F0aW9uczogW0FJQ29udmVyc2F0aW9uXSA9IFtdCiAgICBAU3RhdGUgcHJpdmF0ZSB2YXIgZXJy
-b3IgPSAiIgogICAgQFN0YXRlIHByaXZhdGUgdmFyIGxvYWRpbmcgPSB0cnVlCgogICAgdmFyIGJvZHk6IHNvbWUgVmlldyB7CiAg
-ICAgICAgTmF2aWdhdGlvblN0YWNrIHsKICAgICAgICAgICAgR3JvdXAgewogICAgICAgICAgICAgICAgaWYgbG9hZGluZyAmJiBj
-b252ZXJzYXRpb25zLmlzRW1wdHkgewogICAgICAgICAgICAgICAgICAgIFByb2dyZXNzVmlldygi6L+e5o6l5pyN5Yqh5ZmoIEFJ
-4oCmIikKICAgICAgICAgICAgICAgIH0gZWxzZSBpZiAhZXJyb3IuaXNFbXB0eSAmJiBjb252ZXJzYXRpb25zLmlzRW1wdHkgewog
-ICAgICAgICAgICAgICAgICAgIFZTdGFjayhzcGFjaW5nOiAxMikgewogICAgICAgICAgICAgICAgICAgICAgICBUZXh0KGVycm9y
-KS5mb3JlZ3JvdW5kU3R5bGUoLnNlY29uZGFyeSkKICAgICAgICAgICAgICAgICAgICAgICAgQnV0dG9uKCLph43or5UiKSB7IFRh
-c2sgeyBhd2FpdCBsb2FkKCkgfSB9CiAgICAgICAgICAgICAgICAgICAgfS5wYWRkaW5nKCkKICAgICAgICAgICAgICAgIH0gZWxz
-ZSB7CiAgICAgICAgICAgICAgICAgICAgTGlzdChjb252ZXJzYXRpb25zKSB7IGNvbnYgaW4KICAgICAgICAgICAgICAgICAgICAg
-ICAgTmF2aWdhdGlvbkxpbmsgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgQUlDaGF0Um9vbShhY2NvdW50OiBhY2NvdW50
-LCBjb252ZXJzYXRpb246IGNvbnYpCiAgICAgICAgICAgICAgICAgICAgICAgIH0gbGFiZWw6IHsKICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgIEhTdGFjayhzcGFjaW5nOiAxMikgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFpTdGFjayB7CiAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIENpcmNsZSgpLmZpbGwoY29udi5raW5kID09ICJncm91cCIgPyBDb2xv
-ci5pbmRpZ28gOiBDb2xvci50ZWFsKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZyYW1lKHdpZHRo
-OiA0NCwgaGVpZ2h0OiA0NCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgSW1hZ2Uoc3lzdGVtTmFtZTogY29u
-di5raW5kID09ICJncm91cCIgPyAicGVyc29uLjMuZmlsbCIgOiAic3BhcmtsZXMiKQogICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgLmZvcmVncm91bmRTdHlsZSgud2hpdGUpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfQog
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFZTdGFjayhhbGlnbm1lbnQ6IC5sZWFkaW5nLCBzcGFjaW5nOiAzKSB7CiAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEhTdGFjayB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICBUZXh0KGNvbnYudGl0bGUpLmZvbnQoLmhlYWRsaW5lKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgQ2lyY2xlKCkuZmlsbChjb252LnN0YXR1cyA9PSAib25saW5lIiA/IENvbG9yLmdyZWVuIDogQ29sb3Iub3JhbmdlKQog
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mcmFtZSh3aWR0aDogOCwgaGVpZ2h0OiA4KQogICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRleHQo
-Y29udi5xdW90YV9ub3RlPy5pc0VtcHR5ID09IGZhbHNlID8gY29udi5xdW90YV9ub3RlISA6IChjb252Lmxhc3RfbWVzc2FnZSA/
-PyAiIikpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9udCguc3ViaGVhZGxpbmUpLmZvcmVncm91
-bmRTdHlsZSguc2Vjb25kYXJ5KS5saW5lTGltaXQoMSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgU3BhY2VyKCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBpZiBsZXQgdW5y
-ZWFkID0gY29udi51bnJlYWQsIHVucmVhZCA+IDAgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0KCJc
-KHVucmVhZCkiKS5mb250KC5jYXB0aW9uLmJvbGQoKSkuZm9yZWdyb3VuZFN0eWxlKC53aGl0ZSkKICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgIC5wYWRkaW5nKC5ob3Jpem9udGFsLCA3KS5wYWRkaW5nKC52ZXJ0aWNhbCwgMykKICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5iYWNrZ3JvdW5kKENvbG9yLnJlZCwgaW46IENhcHN1bGUoKSkKICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB9LnBhZGRpbmcoLnZlcnRp
-Y2FsLCA0KQogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQog
-ICAgICAgICAgICB9CiAgICAgICAgICAgIC5uYXZpZ2F0aW9uVGl0bGUoIkFJIOiBiuWkqSIpCiAgICAgICAgICAgIC5uYXZpZ2F0
-aW9uQmFyVGl0bGVEaXNwbGF5TW9kZSguaW5saW5lKQogICAgICAgICAgICAudG9vbGJhciB7CiAgICAgICAgICAgICAgICBUb29s
-YmFySXRlbShwbGFjZW1lbnQ6IC50b3BCYXJMZWFkaW5nKSB7CiAgICAgICAgICAgICAgICAgICAgQnV0dG9uKCLlhbPpl60iKSB7
-IGRpc21pc3MoKSB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBUb29sYmFySXRlbShwbGFjZW1lbnQ6IC50b3BC
-YXJUcmFpbGluZykgewogICAgICAgICAgICAgICAgICAgIEJ1dHRvbiB7IFRhc2sgeyBhd2FpdCBsb2FkKCkgfSB9IGxhYmVsOiB7
-IEltYWdlKHN5c3RlbU5hbWU6ICJhcnJvdy5jbG9ja3dpc2UiKSB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAg
-ICAgICAgICAgLnRhc2sgeyBhd2FpdCBsb2FkKCkgfQogICAgICAgICAgICAucmVmcmVzaGFibGUgeyBhd2FpdCBsb2FkKCkgfQog
-ICAgICAgIH0KICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgbG9hZCgpIGFzeW5jIHsKICAgICAgICBsb2FkaW5nID0gdHJ1ZQogICAg
-ICAgIGRlZmVyIHsgbG9hZGluZyA9IGZhbHNlIH0KICAgICAgICBkbyB7CiAgICAgICAgICAgIGxldCBkYXRhID0gdHJ5IGF3YWl0
-IGFjY291bnQucG9zdCgiY2hhdC9jb252ZXJzYXRpb25zIiwgZGF0YTogRGF0YSgie30iLnV0ZjgpLCB0aW1lb3V0OiAxNSkKICAg
-ICAgICAgICAgY29udmVyc2F0aW9ucyA9IHRyeSBKU09ORGVjb2RlcigpLmRlY29kZShBSUNvbnZlcnNhdGlvbnNSZXBseS5zZWxm
-LCBmcm9tOiBkYXRhKS5jb252ZXJzYXRpb25zCiAgICAgICAgICAgIGVycm9yID0gIiIKICAgICAgICB9IGNhdGNoIHsKICAgICAg
-ICAgICAgZXJyb3IgPSAi6L+e5LiN5LiK5pyN5Yqh5ZmoIEFJ77yaXChlcnJvci5sb2NhbGl6ZWREZXNjcmlwdGlvbikiCiAgICAg
-ICAgfQogICAgfQp9CgpzdHJ1Y3QgQUlDaGF0Um9vbTogVmlldyB7CiAgICBsZXQgYWNjb3VudDogQ2xvdWRBY2NvdW50CiAgICBs
-ZXQgY29udmVyc2F0aW9uOiBBSUNvbnZlcnNhdGlvbgogICAgQFN0YXRlIHByaXZhdGUgdmFyIG1lc3NhZ2VzOiBbQUlNZXNzYWdl
-XSA9IFtdCiAgICBAU3RhdGUgcHJpdmF0ZSB2YXIgZHJhZnQgPSAiIgogICAgQFN0YXRlIHByaXZhdGUgdmFyIHNlbmRpbmcgPSBm
-YWxzZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIHR5cGluZzogW1N0cmluZ10gPSBbXQogICAgQFN0YXRlIHByaXZhdGUgdmFyIGVy
-cm9yID0gIiIKICAgIEBGb2N1c1N0YXRlIHByaXZhdGUgdmFyIGZvY3VzZWQ6IEJvb2wKCiAgICBwcml2YXRlIHZhciBsYXN0SUQ6
-IEludCB7IG1lc3NhZ2VzLmxhc3Q/LmlkID8/IDAgfQoKICAgIHZhciBib2R5OiBzb21lIFZpZXcgewogICAgICAgIFZTdGFjayhz
-cGFjaW5nOiAwKSB7CiAgICAgICAgICAgIFNjcm9sbFZpZXdSZWFkZXIgeyBwcm94eSBpbgogICAgICAgICAgICAgICAgU2Nyb2xs
-VmlldyB7CiAgICAgICAgICAgICAgICAgICAgTGF6eVZTdGFjayhhbGlnbm1lbnQ6IC5sZWFkaW5nLCBzcGFjaW5nOiAxMCkgewog
-ICAgICAgICAgICAgICAgICAgICAgICBGb3JFYWNoKG1lc3NhZ2VzKSB7IG1zZyBpbgogICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgYnViYmxlKG1zZykuaWQobXNnLmlkKQogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAg
-IGlmICF0eXBpbmcuaXNFbXB0eSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBIU3RhY2soc3BhY2luZzogNikgewogICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgIFByb2dyZXNzVmlldygpLmNvbnRyb2xTaXplKC5zbWFsbCkKICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICBUZXh0KCLlr7nmlrnmraPlnKjmgJ3ogIPigKYiKS5mb250KC5mb290bm90ZSkuZm9yZWdyb3Vu
-ZFN0eWxlKC5zZWNvbmRhcnkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICB9LnBhZGRpbmcoLmhvcml6b250YWwsIDQpCiAg
-ICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB9LnBhZGRpbmcoMTQpCiAgICAgICAgICAgICAgICB9
-CiAgICAgICAgICAgICAgICAub25DaGFuZ2Uob2Y6IG1lc3NhZ2VzLmNvdW50KSB7IF8sIF8gaW4KICAgICAgICAgICAgICAgICAg
-ICBpZiBsZXQgbGFzdCA9IG1lc3NhZ2VzLmxhc3QgewogICAgICAgICAgICAgICAgICAgICAgICB3aXRoQW5pbWF0aW9uIHsgcHJv
-eHkuc2Nyb2xsVG8obGFzdC5pZCwgYW5jaG9yOiAuYm90dG9tKSB9CiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAg
-ICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIGlmICFlcnJvci5pc0VtcHR5IHsKICAgICAgICAgICAgICAgIFRleHQoZXJy
-b3IpLmZvbnQoLmZvb3Rub3RlKS5mb3JlZ3JvdW5kU3R5bGUoLnJlZCkKICAgICAgICAgICAgICAgICAgICAuZnJhbWUobWF4V2lk
-dGg6IC5pbmZpbml0eSwgYWxpZ25tZW50OiAubGVhZGluZykucGFkZGluZyguaG9yaXpvbnRhbCwgMTQpCiAgICAgICAgICAgIH0K
-ICAgICAgICAgICAgSFN0YWNrKGFsaWdubWVudDogLmJvdHRvbSwgc3BhY2luZzogOCkgewogICAgICAgICAgICAgICAgVGV4dEZp
-ZWxkKGNvbnZlcnNhdGlvbi5raW5kID09ICJncm91cCIgPyAi5Y+R5raI5oGv77yMQOiwgeiwgeWbnuKApiIgOiAi57uZIFwoY29u
-dmVyc2F0aW9uLnRpdGxlKSDlj5Hmtojmga/igKYiLAogICAgICAgICAgICAgICAgICAgICAgICAgIHRleHQ6ICRkcmFmdCwgYXhp
-czogLnZlcnRpY2FsKQogICAgICAgICAgICAgICAgICAgIC5saW5lTGltaXQoMS4uLjUpCiAgICAgICAgICAgICAgICAgICAgLmZv
-Y3VzZWQoJGZvY3VzZWQpCiAgICAgICAgICAgICAgICAgICAgLnBhZGRpbmcoLmhvcml6b250YWwsIDEyKS5wYWRkaW5nKC52ZXJ0
-aWNhbCwgOSkKICAgICAgICAgICAgICAgICAgICAuYmFja2dyb3VuZChDb2xvcih1aUNvbG9yOiAuc2Vjb25kYXJ5U3lzdGVtRmls
-bCksIGluOiBSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogMTgpKQogICAgICAgICAgICAgICAgQnV0dG9uIHsKICAgICAg
-ICAgICAgICAgICAgICBUYXNrIHsgYXdhaXQgc2VuZCgpIH0KICAgICAgICAgICAgICAgIH0gbGFiZWw6IHsKICAgICAgICAgICAg
-ICAgICAgICBJbWFnZShzeXN0ZW1OYW1lOiAiYXJyb3cudXAuY2lyY2xlLmZpbGwiKS5mb250KC5zeXN0ZW0oc2l6ZTogMzIpKQog
-ICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgLmRpc2FibGVkKHNlbmRpbmcgfHwgZHJhZnQudHJpbW1pbmdDaGFyYWN0
-ZXJzKGluOiAud2hpdGVzcGFjZXNBbmROZXdsaW5lcykuaXNFbXB0eSkKICAgICAgICAgICAgfS5wYWRkaW5nKDEwKQogICAgICAg
-IH0KICAgICAgICAubmF2aWdhdGlvblRpdGxlKGNvbnZlcnNhdGlvbi50aXRsZSkKICAgICAgICAubmF2aWdhdGlvbkJhclRpdGxl
-RGlzcGxheU1vZGUoLmlubGluZSkKICAgICAgICAudGFzayB7IGF3YWl0IHBvbGxMb29wKCkgfQogICAgfQoKICAgIEBWaWV3QnVp
-bGRlciBwcml2YXRlIGZ1bmMgYnViYmxlKF8gbXNnOiBBSU1lc3NhZ2UpIC0+IHNvbWUgVmlldyB7CiAgICAgICAgbGV0IG1pbmUg
-PSBtc2cuc2VuZGVyX2lkID09ICJ1c2VyIgogICAgICAgIEhTdGFjayB7CiAgICAgICAgICAgIGlmIG1pbmUgeyBTcGFjZXIobWlu
-TGVuZ3RoOiA0OCkgfQogICAgICAgICAgICBWU3RhY2soYWxpZ25tZW50OiBtaW5lID8gLnRyYWlsaW5nIDogLmxlYWRpbmcsIHNw
-YWNpbmc6IDMpIHsKICAgICAgICAgICAgICAgIGlmICFtaW5lIHsKICAgICAgICAgICAgICAgICAgICBUZXh0KG1zZy5zZW5kZXJf
-bmFtZSA/PyBtc2cuc2VuZGVyX2lkKS5mb250KC5jYXB0aW9uKS5mb3JlZ3JvdW5kU3R5bGUoLnNlY29uZGFyeSkKICAgICAgICAg
-ICAgICAgIH0KICAgICAgICAgICAgICAgIFRleHQobXNnLnRleHQpCiAgICAgICAgICAgICAgICAgICAgLnBhZGRpbmcoLmhvcml6
-b250YWwsIDEyKS5wYWRkaW5nKC52ZXJ0aWNhbCwgOCkKICAgICAgICAgICAgICAgICAgICAuYmFja2dyb3VuZChtaW5lID8gQ29s
-b3IuYmx1ZSA6IENvbG9yKHVpQ29sb3I6IC5zZWNvbmRhcnlTeXN0ZW1GaWxsKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICBpbjogUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDE2KSkKICAgICAgICAgICAgICAgICAgICAuZm9yZWdyb3Vu
-ZFN0eWxlKG1pbmUgPyBDb2xvci53aGl0ZSA6IENvbG9yLnByaW1hcnkpCiAgICAgICAgICAgICAgICAgICAgLnRleHRTZWxlY3Rp
-b24oLmVuYWJsZWQpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgaWYgIW1pbmUgeyBTcGFjZXIobWluTGVuZ3RoOiA0OCkgfQog
-ICAgICAgIH0KICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgZmV0Y2goYWZ0ZXI6IEludCkgYXN5bmMgdGhyb3dzIC0+IFtBSU1lc3Nh
-Z2VdIHsKICAgICAgICBsZXQgcGF5bG9hZCA9IHRyeSBKU09ORW5jb2RlcigpLmVuY29kZShbImNvbnZlcnNhdGlvbl9pZCI6IGNv
-bnZlcnNhdGlvbi5pZCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgImFmdGVyX2lkIjog
-U3RyaW5nKGFmdGVyKSwgImxpbWl0IjogIjEwMCJdKQogICAgICAgIC8vIGFmdGVyX2lkL2xpbWl0IG11c3QgYmUgbnVtYmVycyBm
-b3IgdGhlIGdhdGV3YXk7IHJlYnVpbGQgbWFudWFsbHkuCiAgICAgICAgbGV0IGJvZHkgPSBEYXRhKCJ7XCJjb252ZXJzYXRpb25f
-aWRcIjpcIlwoY29udmVyc2F0aW9uLmlkKVwiLFwiYWZ0ZXJfaWRcIjpcKGFmdGVyKSxcImxpbWl0XCI6MTAwfSIudXRmOCkKICAg
-ICAgICBfID0gcGF5bG9hZAogICAgICAgIGxldCBkYXRhID0gdHJ5IGF3YWl0IGFjY291bnQucG9zdCgiY2hhdC9tZXNzYWdlcyIs
-IGRhdGE6IGJvZHksIHRpbWVvdXQ6IDE1KQogICAgICAgIHJldHVybiB0cnkgSlNPTkRlY29kZXIoKS5kZWNvZGUoQUlNZXNzYWdl
-c1JlcGx5LnNlbGYsIGZyb206IGRhdGEpLm1lc3NhZ2VzCiAgICB9CgogICAgcHJpdmF0ZSBmdW5jIHBvbGxMb29wKCkgYXN5bmMg
-ewogICAgICAgIGRvIHsKICAgICAgICAgICAgbWVzc2FnZXMgPSB0cnkgYXdhaXQgZmV0Y2goYWZ0ZXI6IDApCiAgICAgICAgICAg
-IGVycm9yID0gIiIKICAgICAgICB9IGNhdGNoIHsKICAgICAgICAgICAgZXJyb3IgPSAi5Yqg6L295aSx6LSl77yaXChlcnJvci5s
-b2NhbGl6ZWREZXNjcmlwdGlvbikiCiAgICAgICAgfQogICAgICAgIHdoaWxlICFUYXNrLmlzQ2FuY2VsbGVkIHsKICAgICAgICAg
-ICAgdHJ5PyBhd2FpdCBUYXNrLnNsZWVwKGZvcjogLnNlY29uZHMoMykpCiAgICAgICAgICAgIGlmIFRhc2suaXNDYW5jZWxsZWQg
-eyBicmVhayB9CiAgICAgICAgICAgIGRvIHsKICAgICAgICAgICAgICAgIGxldCBmcmVzaCA9IHRyeSBhd2FpdCBmZXRjaChhZnRl
-cjogbGFzdElEKQogICAgICAgICAgICAgICAgaWYgIWZyZXNoLmlzRW1wdHkgewogICAgICAgICAgICAgICAgICAgIGxldCBrbm93
-biA9IFNldChtZXNzYWdlcy5tYXAoXC5pZCkpCiAgICAgICAgICAgICAgICAgICAgbWVzc2FnZXMgKz0gZnJlc2guZmlsdGVyIHsg
-IWtub3duLmNvbnRhaW5zKCQwLmlkKSB9CiAgICAgICAgICAgICAgICAgICAgaWYgZnJlc2guY29udGFpbnMod2hlcmU6IHsgJDAu
-c2VuZGVyX2lkICE9ICJ1c2VyIiB9KSB7IHR5cGluZyA9IFtdIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfSBjYXRj
-aCB7IC8qIGtlZXAgcG9sbGluZyBxdWlldGx5ICovIH0KICAgICAgICB9CiAgICB9CgogICAgcHJpdmF0ZSBmdW5jIHNlbmQoKSBh
-c3luYyB7CiAgICAgICAgbGV0IHRleHQgPSBkcmFmdC50cmltbWluZ0NoYXJhY3RlcnMoaW46IC53aGl0ZXNwYWNlc0FuZE5ld2xp
-bmVzKQogICAgICAgIGd1YXJkICF0ZXh0LmlzRW1wdHksICFzZW5kaW5nIGVsc2UgeyByZXR1cm4gfQogICAgICAgIHNlbmRpbmcg
-PSB0cnVlCiAgICAgICAgZGVmZXIgeyBzZW5kaW5nID0gZmFsc2UgfQogICAgICAgIGRvIHsKICAgICAgICAgICAgbGV0IHBheWxv
-YWQ6IFtTdHJpbmc6IFN0cmluZ10gPSBbImNvbnZlcnNhdGlvbl9pZCI6IGNvbnZlcnNhdGlvbi5pZCwgInRleHQiOiB0ZXh0XQog
-ICAgICAgICAgICBsZXQgZGF0YSA9IHRyeSBhd2FpdCBhY2NvdW50LnBvc3QoImNoYXQvc2VuZCIsIGRhdGE6IEpTT05FbmNvZGVy
-KCkuZW5jb2RlKHBheWxvYWQpLCB0aW1lb3V0OiAyMCkKICAgICAgICAgICAgbGV0IHJlcGx5ID0gdHJ5PyBKU09ORGVjb2Rlcigp
-LmRlY29kZShBSVNlbmRSZXBseS5zZWxmLCBmcm9tOiBkYXRhKQogICAgICAgICAgICB0eXBpbmcgPSByZXBseT8udHlwaW5nID8/
-IFtdCiAgICAgICAgICAgIGRyYWZ0ID0gIiIKICAgICAgICAgICAgZXJyb3IgPSAiIgogICAgICAgICAgICBsZXQgZnJlc2ggPSB0
-cnkgYXdhaXQgZmV0Y2goYWZ0ZXI6IGxhc3RJRCkKICAgICAgICAgICAgbGV0IGtub3duID0gU2V0KG1lc3NhZ2VzLm1hcChcLmlk
-KSkKICAgICAgICAgICAgbWVzc2FnZXMgKz0gZnJlc2guZmlsdGVyIHsgIWtub3duLmNvbnRhaW5zKCQwLmlkKSB9CiAgICAgICAg
-fSBjYXRjaCB7CiAgICAgICAgICAgIGVycm9yID0gIuWPkemAgeWksei0pe+8mlwoZXJyb3IubG9jYWxpemVkRGVzY3JpcHRpb24p
-IgogICAgICAgIH0KICAgIH0KfQo=
-B64
-base64 -d /tmp/aichat.b64 >> sharkode-src/Phone/PhoneApp.swift
+set -e
+cat >> sharkode-src/Phone/PhoneApp.swift <<'SWIFT'
+import SwiftUI
+
+// Self-hosted patch: AI chat inside Sharkode.
+// Talks to the self-hosted gateway /v1/chat/* which forwards to the
+// studio backend (Codex / agy / Claude) on the user's US server.
+
+struct AIConversation: Decodable, Identifiable {
+    let id: String
+    let kind: String
+    let title: String
+    let status: String
+    let quota_note: String?
+    let last_message: String?
+    let unread: Int?
+}
+
+struct AIMessage: Decodable, Identifiable {
+    let id: Int
+    let conversation_id: String
+    let sender_id: String
+    let sender_name: String?
+    let role: String?
+    let text: String
+    let created_at: String?
+}
+
+private struct AIConversationsReply: Decodable { let conversations: [AIConversation] }
+private struct AIMessagesReply: Decodable { let messages: [AIMessage] }
+private struct AISendReply: Decodable { let typing: [String]? }
+
+struct AIChatView: View {
+    let account: CloudAccount
+    @Environment(\.dismiss) private var dismiss
+    @State private var conversations: [AIConversation] = []
+    @State private var error = ""
+    @State private var loading = true
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if loading && conversations.isEmpty {
+                    ProgressView("连接服务器 AI…")
+                } else if !error.isEmpty && conversations.isEmpty {
+                    VStack(spacing: 12) {
+                        Text(error).foregroundStyle(.secondary)
+                        Button("重试") { Task { await load() } }
+                    }.padding()
+                } else {
+                    List(conversations) { conv in
+                        NavigationLink {
+                            AIChatRoom(account: account, conversation: conv)
+                        } label: {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    Circle().fill(conv.kind == "group" ? Color.indigo : Color.teal)
+                                        .frame(width: 44, height: 44)
+                                    Image(systemName: conv.kind == "group" ? "person.3.fill" : "sparkles")
+                                        .foregroundStyle(.white)
+                                }
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack {
+                                        Text(conv.title).font(.headline)
+                                        Circle().fill(conv.status == "online" ? Color.green : Color.orange)
+                                            .frame(width: 8, height: 8)
+                                    }
+                                    Text(conv.quota_note?.isEmpty == false ? conv.quota_note! : (conv.last_message ?? ""))
+                                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                                Spacer()
+                                if let unread = conv.unread, unread > 0 {
+                                    Text("\(unread)").font(.caption.bold()).foregroundStyle(.white)
+                                        .padding(.horizontal, 7).padding(.vertical, 3)
+                                        .background(Color.red, in: Capsule())
+                                }
+                            }.padding(.vertical, 4)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("AI 聊天")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("关闭") { dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
+                }
+            }
+            .task { await load() }
+            .refreshable { await load() }
+        }
+    }
+
+    private func load() async {
+        loading = true
+        defer { loading = false }
+        do {
+            let data = try await account.post("chat/conversations", data: Data("{}".utf8), timeout: 15)
+            conversations = try JSONDecoder().decode(AIConversationsReply.self, from: data).conversations
+            error = ""
+        } catch {
+            error = "连不上服务器 AI：\(error.localizedDescription)"
+        }
+    }
+}
+
+struct AIChatRoom: View {
+    let account: CloudAccount
+    let conversation: AIConversation
+    @State private var messages: [AIMessage] = []
+    @State private var draft = ""
+    @State private var sending = false
+    @State private var typing: [String] = []
+    @State private var error = ""
+    @FocusState private var focused: Bool
+
+    private var lastID: Int { messages.last?.id ?? 0 }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(messages) { msg in
+                            bubble(msg).id(msg.id)
+                        }
+                        if !typing.isEmpty {
+                            HStack(spacing: 6) {
+                                ProgressView().controlSize(.small)
+                                Text("对方正在思考…").font(.footnote).foregroundStyle(.secondary)
+                            }.padding(.horizontal, 4)
+                        }
+                    }.padding(14)
+                }
+                .onChange(of: messages.count) { _, _ in
+                    if let last = messages.last {
+                        withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                    }
+                }
+            }
+            if !error.isEmpty {
+                Text(error).font(.footnote).foregroundStyle(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14)
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(conversation.kind == "group" ? "发消息，@谁谁回…" : "给 \(conversation.title) 发消息…",
+                          text: $draft, axis: .vertical)
+                    .lineLimit(1...5)
+                    .focused($focused)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
+                    .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 18))
+                Button {
+                    Task { await send() }
+                } label: {
+                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 32))
+                }
+                .disabled(sending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }.padding(10)
+        }
+        .navigationTitle(conversation.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await pollLoop() }
+    }
+
+    @ViewBuilder private func bubble(_ msg: AIMessage) -> some View {
+        let mine = msg.sender_id == "user"
+        HStack {
+            if mine { Spacer(minLength: 48) }
+            VStack(alignment: mine ? .trailing : .leading, spacing: 3) {
+                if !mine {
+                    Text(msg.sender_name ?? msg.sender_id).font(.caption).foregroundStyle(.secondary)
+                }
+                Text(msg.text)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(mine ? Color.blue : Color(uiColor: .secondarySystemFill),
+                                in: RoundedRectangle(cornerRadius: 16))
+                    .foregroundStyle(mine ? Color.white : Color.primary)
+                    .textSelection(.enabled)
+            }
+            if !mine { Spacer(minLength: 48) }
+        }
+    }
+
+    private func fetch(after: Int) async throws -> [AIMessage] {
+        let payload = try JSONEncoder().encode(["conversation_id": conversation.id,
+                                                "after_id": String(after), "limit": "100"])
+        // after_id/limit must be numbers for the gateway; rebuild manually.
+        let body = Data("{\"conversation_id\":\"\(conversation.id)\",\"after_id\":\(after),\"limit\":100}".utf8)
+        _ = payload
+        let data = try await account.post("chat/messages", data: body, timeout: 15)
+        return try JSONDecoder().decode(AIMessagesReply.self, from: data).messages
+    }
+
+    private func pollLoop() async {
+        do {
+            messages = try await fetch(after: 0)
+            error = ""
+        } catch {
+            error = "加载失败：\(error.localizedDescription)"
+        }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(3))
+            if Task.isCancelled { break }
+            do {
+                let fresh = try await fetch(after: lastID)
+                if !fresh.isEmpty {
+                    let known = Set(messages.map(\.id))
+                    messages += fresh.filter { !known.contains($0.id) }
+                    if fresh.contains(where: { $0.sender_id != "user" }) { typing = [] }
+                }
+            } catch { /* keep polling quietly */ }
+        }
+    }
+
+    private func send() async {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !sending else { return }
+        sending = true
+        defer { sending = false }
+        do {
+            let payload: [String: String] = ["conversation_id": conversation.id, "text": text]
+            let data = try await account.post("chat/send", data: JSONEncoder().encode(payload), timeout: 20)
+            let reply = try? JSONDecoder().decode(AISendReply.self, from: data)
+            typing = reply?.typing ?? []
+            draft = ""
+            error = ""
+            let fresh = try await fetch(after: lastID)
+            let known = Set(messages.map(\.id))
+            messages += fresh.filter { !known.contains($0.id) }
+        } catch {
+            error = "发送失败：\(error.localizedDescription)"
+        }
+    }
+}
+
+SWIFT
 python3 - <<'PY'
 import pathlib
 p=pathlib.Path('sharkode-src/Phone/PhoneApp.swift');s=p.read_text()
