@@ -1,0 +1,122 @@
+name: Build Sharkode IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sharkode-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sharkode-ipa
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout Sharkode source (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: challmy/Sharkode
+          ref: 13185642e90e1966aab859d7992f3b92da5df37f
+          path: sharkode-src
+
+      - name: Record toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.2'
+          cache-dependency-path: sharkode-src/Peer/go.sum
+
+      - name: Install XcodeGen
+        run: brew install xcodegen && xcodegen --version
+
+      - name: Build Peer xcframework
+        working-directory: sharkode-src
+        run: |
+          set -euxo pipefail
+          go version
+          bash Tools/build-peer.sh
+          ls -lh ThirdParty/SharkPeer.xcframework
+          find ThirdParty/SharkPeer.xcframework -maxdepth 2 | head -40
+
+      - name: Generate Xcode project
+        working-directory: sharkode-src
+        run: |
+          set -euxo pipefail
+          python3 Tools/apple-project.py
+          xcodebuild -list -project PulseLink.xcodeproj
+
+      - name: Build unsigned IPA
+        working-directory: sharkode-src
+        run: |
+          set +e
+          for attempt in 1 2; do
+            echo "=== build attempt $attempt ==="
+            xcodebuild -project PulseLink.xcodeproj \
+              -scheme PulseLink -configuration Release \
+              -destination 'generic/platform=iOS' \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+              DEVELOPMENT_TEAM="" \
+              -derivedDataPath build 2>&1 | tee ../build.log
+            status=${PIPESTATUS[0]}
+            echo "xcodebuild exit: $status"
+            if [ "$status" -eq 0 ]; then break; fi
+            sleep 15
+          done
+          if [ "$status" -ne 0 ]; then
+            echo "--- errors ---"
+            grep -E "error:|BUILD FAILED" ../build.log | head -80
+            tail -80 ../build.log
+            exit "$status"
+          fi
+          APP_PATH=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          echo "APP_PATH=$APP_PATH"
+          plutil -p "$APP_PATH/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|CFBundleDisplayName" || true
+          rm -rf ../Payload
+          mkdir -p ../Payload
+          cp -r "$APP_PATH" ../Payload/
+          cd ..
+          zip -qry Sharkode-unsigned.ipa Payload
+          unzip -l Sharkode-unsigned.ipa | head -40
+          ls -lh Sharkode-unsigned.ipa
+          shasum -a 256 Sharkode-unsigned.ipa | tee Sharkode-unsigned.ipa.sha256
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharkode-build-log
+          path: build.log
+          if-no-files-found: warn
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharkode-ipa
+          path: |
+            Sharkode-unsigned.ipa
+            Sharkode-unsigned.ipa.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        run: |
+          gh release create "sharkode-ipa-${{ github.run_number }}" \
+            Sharkode-unsigned.ipa Sharkode-unsigned.ipa.sha256 \
+            --title "Sharkode unsigned IPA build ${{ github.run_number }}" \
+            --notes "Built from challmy/Sharkode commit 13185642e90e1966aab859d7992f3b92da5df37f (source version 1.0.9). Unsigned IPA for personal sideloading. Source placeholders mean self-hosted gateway configuration is required for full remote use."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
