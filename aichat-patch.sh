@@ -135,7 +135,7 @@ KSkKICAgICAgICAgICAgbWVzc2FnZXMgKz0gZnJlc2guZmlsdGVyIHsgIWtub3duLmNvbnRhaW5zKCQw
 fSBjYXRjaCB7CiAgICAgICAgICAgIGVycm9yID0gIuWPkemAgeWksei0pe+8mlwoZXJyb3IubG9jYWxpemVkRGVzY3JpcHRpb24p
 IgogICAgICAgIH0KICAgIH0KfQo=
 B64
-base64 -d /tmp/aichat.b64 > sharkode-src/Phone/AIChat.swift
+base64 -d /tmp/aichat.b64 >> sharkode-src/Phone/PhoneApp.swift
 python3 - <<'PY'
 import pathlib
 p=pathlib.Path('sharkode-src/Phone/PhoneApp.swift');s=p.read_text()
