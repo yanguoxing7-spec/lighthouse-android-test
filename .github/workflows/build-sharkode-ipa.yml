@@ -50,6 +50,9 @@ jobs:
           print('patched future APIs')
           PY
 
+      - name: Add AI chat (self-hosted patch)
+        run: bash aichat-patch.sh
+
       - name: Record toolchain
         run: |
           ls -d /Applications/Xcode*.app
