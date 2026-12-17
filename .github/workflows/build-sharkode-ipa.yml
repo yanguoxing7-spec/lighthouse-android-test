@@ -35,6 +35,20 @@ jobs:
           grep -rl 'gateway.example.invalid' Shared Phone | xargs sed -i '' 's/gateway[.]example[.]invalid/shark.206.187.213.102.sslip.io/g'
           grep -rn 'shark.206.187.213.102.sslip.io' Shared/Protocol.swift
 
+      - name: Patch iOS 27.1-only APIs
+        working-directory: sharkode-src
+        run: |
+          python3 - <<'PY'
+          import re
+          p='Phone/PhoneApp.swift'
+          s=open(p).read()
+          s=re.sub(r'for region in geo\.reservedRegions.*?start=max\(start,region\.maxX\+4\)\n        \}\n', '', s, flags=re.S)
+          s=s.replace('content.onHingeChange { _, next in\n                closed = next.hinge?.status == .closed\n                partial = next.hinge?.status == .partiallyOpen\n                full = next.hinge?.status == .fullyOpen\n            }', 'content')
+          open(p,'w').write(s)
+          assert 'reservedRegions' not in s and 'onHingeChange' not in s, 'patch failed'
+          print('patched future APIs')
+          PY
+
       - name: Record toolchain
         run: |
           sw_vers
