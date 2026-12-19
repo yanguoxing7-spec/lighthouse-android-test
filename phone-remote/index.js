@@ -165,6 +165,7 @@ export function apply(ctx, rawConfig) {
   let latestFrame = undefined
   let capScriptPath = undefined
   let capTimer = undefined
+  let capInit = undefined
 
   const resolveCwd = async () => {
     if (config.workspace) return config.workspace
@@ -231,29 +232,34 @@ export function apply(ctx, rawConfig) {
     } catch { /* client gone */ }
   }
 
-  const ensureMjpegCapture = async () => {
-    if (capProcess !== undefined && capProcess.exitCode === null) return
-    capScriptPath ??= join(tmpdir(), 'phone-remote-mjpeg.ps1')
-    await writeFile(capScriptPath, mjpegScript(), 'utf8')
-    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', capScriptPath], {
-      stdio: ['ignore', 'pipe', 'ignore'],
-      windowsHide: true,
-    })
-    capProcess = child
-    capRl = createInterface({ input: child.stdout })
-    capRl.on('line', (line) => {
-      if (!line) return
-      try {
-        const buf = Buffer.from(line, 'base64')
-        latestFrame = buf
-        for (const res of mjpegClients) {
-          if (res.__mjpegBack === true) continue
-          writeMjpegFrame(res, buf)
-        }
-      } catch { /* ignore malformed frame */ }
-    })
-    child.on('exit', () => { capProcess = undefined; capRl = undefined; latestFrame = undefined })
-    child.on('error', () => { capProcess = undefined; capRl = undefined; latestFrame = undefined })
+  // P2：抓屏初始化串行化——用 promise 锁，后来的调用等第一个完成，避免重复 spawn。
+  const ensureMjpegCapture = () => {
+    if (capProcess !== undefined && capProcess.exitCode === null) return Promise.resolve()
+    if (capInit !== undefined) return capInit
+    capInit = (async () => {
+      capScriptPath ??= join(tmpdir(), 'phone-remote-mjpeg.ps1')
+      await writeFile(capScriptPath, mjpegScript(), 'utf8')
+      const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', capScriptPath], {
+        stdio: ['ignore', 'pipe', 'ignore'],
+        windowsHide: true,
+      })
+      capProcess = child
+      capRl = createInterface({ input: child.stdout })
+      capRl.on('line', (line) => {
+        if (!line) return
+        try {
+          const buf = Buffer.from(line, 'base64')
+          latestFrame = buf
+          for (const res of mjpegClients) {
+            if (res.__mjpegBack === true) continue
+            writeMjpegFrame(res, buf)
+          }
+        } catch { /* ignore malformed frame */ }
+      })
+      child.on('exit', () => { capProcess = undefined; capRl = undefined; latestFrame = undefined })
+      child.on('error', () => { capProcess = undefined; capRl = undefined; latestFrame = undefined })
+    })().finally(() => { capInit = undefined })
+    return capInit
   }
 
   const scheduleMjpegStop = () => {
@@ -520,6 +526,10 @@ export function apply(ctx, rawConfig) {
   }
 
   const server = createServer(handle)
+  // P1：listen 的异步 error（端口被占 / host 绑不上）不能把宿主崩掉。
+  server.on('error', (error) => {
+    ctx.logger.error(`phone-remote: HTTP 服务启动失败（${error.message}）——请改 port/host 后重新启用该插件`)
+  })
   server.listen(config.port, config.host, () => {
     const urls = lanUrls(config.port, config.secret)
     ctx.logger.info('phone-remote: 手机打开下面任一地址即可遥控本机')
@@ -540,7 +550,7 @@ export function apply(ctx, rawConfig) {
     capProcess = undefined
     capRl = undefined
     latestFrame = undefined
-    server.close()
+    try { server.close() } catch { /* never started */ }
     void agentHandle?.dispose().catch(() => {})
   }, 'phone-remote: server')
 }
