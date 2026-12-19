@@ -163,7 +163,13 @@
     const statusEl = document.getElementById('status')
 
     const token = new URLSearchParams(location.search).get('token')
-    const qs = token ? ('?token=' + encodeURIComponent(token)) : ''
+    // P2-4：用 URLSearchParams 拼查询串，token 为空时也不会拼出 `/stream.mjpeg&t=...` 这种坏地址。
+    function withQuery(path, params) {
+      const u = new URL(path, location.origin)
+      if (token) u.searchParams.set('token', token)
+      if (params) for (const k of Object.keys(params)) u.searchParams.set(k, String(params[k]))
+      return u.pathname + u.search
+    }
 
     let status = 'idle'
     function setStatus(kind, text) {
@@ -231,7 +237,7 @@
         for (const q of questions) if (!confirmed.has(q.id)) return
         const payload = {}
         for (const q of questions) payload[q.id] = answers[q.id] ?? []
-        fetch('/answer' + qs, {
+        fetch(withQuery('/answer'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ qid: frame.qid, answers: payload }),
@@ -285,7 +291,7 @@
       if (!value) return
       if (text == null) { addBubble('user', value); input.value = ''; autosize() }
       setStatus('working', '工作中…')
-      fetch('/message' + qs, {
+      fetch(withQuery('/message'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: value }),
@@ -358,7 +364,7 @@
     let screenMode = 'live'
 
     function loadFrame() {
-      fetch('/screen' + qs).then(r => {
+      fetch(withQuery('/screen')).then(r => {
         if (!r.ok) throw new Error(String(r.status))
         return r.blob()
       }).then(b => {
@@ -373,7 +379,7 @@
       screenMode = m
       clearPoll()
       if (m === 'live') {
-        screenImg.src = '/stream.mjpeg' + qs
+        screenImg.src = withQuery('/stream.mjpeg')
         screenStatus.textContent = '直播'
       } else if (m === 'poll') {
         if (screenUrl) { URL.revokeObjectURL(screenUrl); screenUrl = null }
@@ -392,7 +398,7 @@
       else clearPoll()
     }
     screenRefresh.onclick = () => {
-      if (screenMode === 'live') screenImg.src = '/stream.mjpeg' + qs + '&t=' + Date.now()
+      if (screenMode === 'live') screenImg.src = withQuery('/stream.mjpeg', { t: Date.now() })
       else loadFrame()
     }
     screenLive.onclick = () => setMode('live')
@@ -401,7 +407,7 @@
 
     // —— 连接 SSE ——
     function connect() {
-      const es = new EventSource('/stream' + qs)
+      const es = new EventSource(withQuery('/stream'))
       es.onopen = () => setStatus('ready', '空闲')
       es.onmessage = e => {
         try { onFrame(JSON.parse(e.data)) } catch { /* ignore */ }

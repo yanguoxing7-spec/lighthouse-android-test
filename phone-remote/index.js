@@ -147,6 +147,11 @@ function submitText(agent, text) {
  */
 export function apply(ctx, rawConfig) {
   const config = normalizeConfig(rawConfig)
+  // P1：未配置令牌时自动生成一个，非本机访问必须带 ?token=。
+  if (!config.secret) {
+    config.secret = randomUUID()
+    ctx.logger.warn('phone-remote: 未配置 secret，已自动生成随机令牌（下方地址已带 ?token=）')
+  }
   let agent = undefined
   let agentHandle = undefined
   let creating = undefined
@@ -219,11 +224,10 @@ export function apply(ctx, rawConfig) {
 
   const writeMjpegFrame = (res, buf) => {
     try {
-      res.write('--frame\r\n')
-      res.write('Content-Type: image/jpeg\r\n')
-      res.write(`Content-Length: ${buf.length}\r\n\r\n`)
-      res.write(buf)
-      res.write('\r\n')
+      const header = Buffer.from(`--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${buf.length}\r\n\r\n`)
+      const chunk = Buffer.concat([header, buf, Buffer.from('\r\n')])
+      // P2-2：写不动（背压）时标记并跳帧，等 drain 再恢复，避免慢客户端无限堆积。
+      if (res.write(chunk) === false) res.__mjpegBack = true
     } catch { /* client gone */ }
   }
 
@@ -242,7 +246,10 @@ export function apply(ctx, rawConfig) {
       try {
         const buf = Buffer.from(line, 'base64')
         latestFrame = buf
-        for (const res of mjpegClients) writeMjpegFrame(res, buf)
+        for (const res of mjpegClients) {
+          if (res.__mjpegBack === true) continue
+          writeMjpegFrame(res, buf)
+        }
       } catch { /* ignore malformed frame */ }
     })
     child.on('exit', () => { capProcess = undefined; capRl = undefined; latestFrame = undefined })
@@ -328,7 +335,7 @@ export function apply(ctx, rawConfig) {
   }
 
   const authorized = (req) => {
-    if (!config.secret) return true
+    if (!config.secret) return false
     const url = new URL(req.url, 'http://localhost')
     if (url.searchParams.get('token') === config.secret) return true
     return req.headers.authorization === `Bearer ${config.secret}`
@@ -337,8 +344,14 @@ export function apply(ctx, rawConfig) {
   const readJson = async (req) => {
     let raw = ''
     for await (const chunk of req) raw += chunk
-    if (!raw) return {}
-    try { return JSON.parse(raw) } catch { return {} }
+    if (!raw) return undefined
+    try {
+      const value = JSON.parse(raw)
+      if (value !== null && typeof value === 'object' && !Array.isArray(value)) return value
+      return undefined
+    } catch {
+      return undefined
+    }
   }
 
   const sendJson = (res, status, value) => {
@@ -346,7 +359,7 @@ export function apply(ctx, rawConfig) {
     res.end(JSON.stringify(value))
   }
 
-  const handle = async (req, res) => {
+  const route = async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
 
@@ -392,6 +405,7 @@ export function apply(ctx, rawConfig) {
         'Connection': 'keep-alive',
       })
       mjpegClients.add(res)
+      res.on('drain', () => { res.__mjpegBack = false })
       req.on('close', () => { mjpegClients.delete(res); scheduleMjpegStop() })
       try {
         await ensureMjpegCapture()
@@ -435,6 +449,10 @@ export function apply(ctx, rawConfig) {
       res.write('retry: 3000\n\n')
       clients.add(res)
       req.on('close', () => { clients.delete(res) })
+      // P2-3：新连接重发尚未回答的授权请求（保留原 qid），手机刷新后卡片不丢。
+      for (const [qid, pending] of pendingAsks) {
+        safeSend(res, { type: 'ask', qid, questions: projectQuestions(pending.questions) })
+      }
       try {
         await getAgent()
         const messages = agent.session.deriveMessages()
@@ -452,6 +470,7 @@ export function apply(ctx, rawConfig) {
     if (path === '/message' && req.method === 'POST') {
       if (!authorized(req)) { sendJson(res, 401, { ok: false, error: 'unauthorized' }); return }
       const body = await readJson(req)
+      if (body === undefined) { sendJson(res, 400, { ok: false, error: 'invalid json body' }); return }
       const text = typeof body.text === 'string' ? body.text.trim() : ''
       if (!text) { sendJson(res, 400, { ok: false, error: 'empty text' }); return }
       try {
@@ -467,13 +486,22 @@ export function apply(ctx, rawConfig) {
     if (path === '/answer' && req.method === 'POST') {
       if (!authorized(req)) { sendJson(res, 401, { ok: false, error: 'unauthorized' }); return }
       const body = await readJson(req)
+      if (body === undefined) { sendJson(res, 400, { ok: false, error: 'invalid json body' }); return }
       const qid = typeof body.qid === 'string' ? body.qid : ''
-      const answers = body.answers && typeof body.answers === 'object' ? body.answers : {}
+      const answers = body.answers && typeof body.answers === 'object' && !Array.isArray(body.answers) ? body.answers : {}
       sendJson(res, 200, { ok: answerAsk(qid, answers) })
       return
     }
 
     sendJson(res, 404, { ok: false, error: 'not found' })
+  }
+
+  // P2-1：HTTP 边界统一兜底，任何 handler 异常都不让宿主进程崩溃。
+  const handle = (req, res) => {
+    route(req, res).catch((error) => {
+      if (res.headersSent) { try { res.end() } catch { /* ignore */ } ; return }
+      sendJson(res, 500, { ok: false, error: error instanceof Error ? error.message : String(error) })
+    })
   }
 
   // 授权答案器挂在 agent 自己的 scope 上，比电脑端答案器更靠前，
